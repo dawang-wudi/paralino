@@ -6,19 +6,16 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 sealed class FormValidation {
 
     object Email : FormValidation() {
+        /**
+         * paralino-lite 本地联调：账号只是「登录盐 + 账号 id」的 key，不需要真是邮箱。
+         * 这里放宽为「非空即可」，方便用 "1" / "2" 这种极简账号。
+         * 原始邮箱正则（如需恢复）：
+         *   "[a-zA-Z0-9+._%-+]{1,256}@[a-zA-Z0-9][a-zA-Z0-9-]{0,64}(\.[a-zA-Z0-9][a-zA-Z0-9-]{0,25})+"
+         */
         fun validate(email: String): FormValidationResult {
-            val emailValidationPattern =
-                "[a-zA-Z0-9\\+\\.\\_\\%\\-\\+]{1,256}" +
-                        "\\@" +
-                        "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}" +
-                        "(" +
-                        "\\." +
-                        "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25}" +
-                        ")+"
-
             return FormValidationResult(
                 type = this,
-                result = Regex(emailValidationPattern).matches(email)
+                result = email.isNotBlank()
             )
         }
     }
