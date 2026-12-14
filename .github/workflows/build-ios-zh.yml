@@ -21,8 +21,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Fetch submodules from upstream
+        run: |
+          set -euo pipefail
+          # Submodule URLs in .gitmodules are relative ("../x.git"), which resolve to
+          # the fork owner on a fork. Point them at the upstream org instead.
+          git config --global url."https://github.com/paralino/".insteadOf "https://github.com/${GITHUB_REPOSITORY_OWNER}/"
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth=1
+          git submodule status --recursive
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -41,8 +49,9 @@ jobs:
 
       - name: Verify zh resources
         run: |
+          set -euo pipefail
           ls -l core-resources/core-resources-moko/src/commonMain/moko-resources/zh/
-          grep -c '<string ' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml
+          test "$(grep -c '<string name=' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml)" -eq 1260
           head -n 4 core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml
 
       - name: Build shared framework (Kotlin/Native)
@@ -59,7 +68,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee xcodebuild.log | tail -n 250
+            build 2>&1 | tee xcodebuild.log
 
       - name: Package unsigned IPA
         run: |
