@@ -17,6 +17,14 @@ fun loadUserProperties(rootDir: File): Properties? {
     return Properties().apply { load(FileInputStream(propsFile)) }
 }
 
+/**
+ * buildConfigField expects a Java *literal*, so raw values coming from
+ * user.properties (e.g. http://192.168.1.20:8081) must be quoted and escaped,
+ * otherwise the generated BuildConfig.java does not compile.
+ */
+fun String.asBuildConfigString(): String =
+    "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 // This block runs after configuration is complete and tasks are created
 tasks.whenTaskAdded {
     val task = this
@@ -167,9 +175,12 @@ android {
             buildConfigField("boolean", "forceLogToSystem", "true")
 
             val userProps = loadUserProperties(rootProject.rootDir)
-            buildConfigField("String", "devServerUrl", userProps?.getProperty("devServerUrl") ?: "\"\"")
-            buildConfigField("String", "devServerKey", userProps?.getProperty("devServerKey") ?: "\"\"")
-            buildConfigField("String", "devPublicServerUrl", userProps?.getProperty("devPublicServerUrl") ?: "\"\"")
+            buildConfigField("String", "devServerUrl",
+                (userProps?.getProperty("devServerUrl") ?: "").asBuildConfigString())
+            buildConfigField("String", "devServerKey",
+                (userProps?.getProperty("devServerKey") ?: "").asBuildConfigString())
+            buildConfigField("String", "devPublicServerUrl",
+                (userProps?.getProperty("devPublicServerUrl") ?: "").asBuildConfigString())
 
             signingConfigs.findByName("testConfig")
                 ?.takeIf { it.storeFile != null }
