@@ -315,6 +315,7 @@
 		25FC5CAF2A460A510006E796 /* RawDataScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawDataScreen.swift; sourceTree = "<group>"; };
 		25FC5CB12A4612A40006E796 /* EditProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileScreen.swift; sourceTree = "<group>"; };
 		A7C3E91F2E9C4B6100D16BC9 /* AppStatusScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStatusScreen.swift; sourceTree = "<group>"; };
+		5A1B2C3D4E5F60718293A4B5 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = ../zh.lproj/Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -910,6 +911,7 @@
 				bs,
 				sv,
 				sr,
+				zh,
 			);
 			mainGroup = 25C03A5B29CCE77100646364;
 			packageReferences = (
@@ -1295,6 +1297,7 @@
 				2581E1222EC115E800E00386 /* bs */,
 				2581E1232EC115F600E00386 /* sv */,
 				2581E1242EC1173300E00386 /* sr */,
+				5A1B2C3D4E5F60718293A4B5 /* zh */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
