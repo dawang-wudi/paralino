@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - zh-cn-sideload
+      - zh-cn-ios-l10n
 
 permissions:
   contents: read
@@ -69,6 +70,19 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee xcodebuild.log
+
+      - name: Verify app localization
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $APP"
+          echo "--- lproj folders in app bundle ---"
+          ls "$APP" | grep -E 'lproj$' || true
+          echo "--- CFBundleLocalizations ---"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleLocalizations' "$APP/Info.plist"
+          test -d "$APP/zh.lproj" || { echo '::error::zh.lproj missing from app bundle'; exit 1; }
+          echo "--- zh Localizable.strings ---"
+          head -c 200 "$APP/zh.lproj/Localizable.strings"
 
       - name: Package unsigned IPA
         run: |
