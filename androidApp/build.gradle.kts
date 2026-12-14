@@ -276,7 +276,8 @@ android {
                 "sr",  // Serbian
                 "sv",  // Swedish
                 "tr",  // Turkish
-                "uk"   // Ukrainian
+                "uk",  // Ukrainian
+                "zh"   // Chinese (Simplified)
             )
         )
     }
