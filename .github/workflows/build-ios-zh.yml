@@ -1,10 +1,10 @@
-name: iOS build (zh-CN, unsigned)
+name: iOS build (zh-CN, sideload)
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - zh-cn
+      - zh-cn-sideload
 
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: paralino-zh-unsigned-ipa
+          name: paralino-zh-sideload-ipa
           path: paralino-zh-unsigned.ipa
           if-no-files-found: error
 
