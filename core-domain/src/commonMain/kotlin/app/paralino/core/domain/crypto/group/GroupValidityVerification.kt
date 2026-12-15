@@ -189,8 +189,6 @@ class GroupValidityVerification(
     }
 
     suspend fun checkIntegrityForGroupKey(group: UserGroupWithMembers): IntegrityResult {
-        // lite 联调：禁用完整性驱动的密钥轮换（后端简化，加密数据无法随轮换重加密）
-        return IntegrityResult.VALID
 
         val ownerSettings = group
             .takeIf { it.isCurrentUserOwner }
@@ -228,7 +226,6 @@ class GroupValidityVerification(
     }
 
     suspend fun checkIntegrityForMemberKey(group: UserGroupWithMembers): IntegrityResult {
-        return IntegrityResult.VALID
 
         val mySettings = group.members.firstOrNull { it.member.userId == appPrefs.userId }?.member?.settings
         val integrity = getIntegrity(
@@ -254,7 +251,6 @@ class GroupValidityVerification(
     }
 
     suspend fun checkIntegrityForDeviceKey(group: UserGroupWithMembers): IntegrityResult {
-        return IntegrityResult.VALID
 
         val keyIntegrity = cryptoKEKRepo.getDeviceIntegrityForGroup(groupId = group.id)
 
@@ -310,7 +306,6 @@ class GroupValidityVerification(
     }
 
     suspend fun checkIntegrityForPersonalSpace(currentDevice: UserDeviceModel?): IntegrityResult {
-        return IntegrityResult.VALID
 
         val groupId = UserGroup.groupPersonalDevicesId
         val currentDevice = currentDevice ?: return IntegrityResult.CORRUPTED
