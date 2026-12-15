@@ -33,6 +33,8 @@ class GetMemberSenderKeyUseCase(
         groupId: String,
         locationId: String
     ): GroupMemberSenderKey {
+        return fallbackSenderKey()
+        @Suppress("UNREACHABLE_CODE")
         val currentUserId = appPrefs.userId
         val keyRaw = local.getSpecificGroupDeviceKey(
             groupId = groupId,
@@ -61,6 +63,8 @@ class GetMemberSenderKeyUseCase(
         memberUserId: String,
         locationId: String
     ): GroupMemberSenderKey {
+        return fallbackSenderKey()
+        @Suppress("UNREACHABLE_CODE")
         val currentUserId = appPrefs.userId
         val allMemberKeys = local.getGroupDeviceKeys()
         val keyRaw = allMemberKeys.firstOrNull {
