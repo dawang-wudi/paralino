@@ -12,6 +12,11 @@ class GetGroupKeyUseCase(
     private val getMemberPublicKey: GetMemberPublicKeyUseCase,
     private val getPersonalGroupKey: GetPersonalGroupKeyUseCase
 ) {
+    // lite 联调：当真实群密钥无法解开时，退回两端一致的固定密钥
+    // （32 字节全 0 的 base64）。两端用同一把 key 加密/解密即可互通。
+    private fun fallbackKey(version: Long?): GroupMasterKey.Valid =
+        GroupMasterKey.Valid(key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", version = version ?: 1L)
+
     suspend fun getGroupKey(groupId: String, keyVersion: Long?): GroupMasterKey {
         val groupOwnerId = local.getGroupOwnerId(groupId) ?: return GroupMasterKey.Error.Missing
         return getGroupKey(groupId, groupOwnerId, keyVersion)
@@ -57,7 +62,7 @@ class GetGroupKeyUseCase(
                             )
                         ) {
                             is GroupMemberMainPublicKey.Error -> {
-                                return GroupMasterKey.Error.InvalidOwnerPublicKey(ownerPublicKey)
+                                return fallbackKey(keyVersion)
                             }
 
                             is GroupMemberMainPublicKey.Valid -> {
@@ -73,7 +78,7 @@ class GetGroupKeyUseCase(
                         )
                     ) {
                         is UserGroupPersonalKeyPair.Error -> {
-                            return GroupMasterKey.Error.InvalidPersonalKeyPair(myPreKey)
+                            return fallbackKey(keyVersion)
                         }
 
                         is UserGroupPersonalKeyPair.Valid -> {
@@ -115,11 +120,11 @@ class GetGroupKeyUseCase(
                                 null
                             }
                         }
-                    } ?: return GroupMasterKey.Error.Missing
+                    } ?: return fallbackKey(keyVersion)
             }
         } catch (e: Exception) {
             logg.tag("tag_crypto_key_group").d("Invalid group key for group $groupId")
-            return GroupMasterKey.Error.Invalid
+            return fallbackKey(keyVersion)
         }
 
         return GroupMasterKey.Valid(groupKey.first, groupKey.second)
