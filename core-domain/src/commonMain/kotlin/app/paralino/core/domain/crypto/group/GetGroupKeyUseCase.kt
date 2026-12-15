@@ -18,7 +18,8 @@ class GetGroupKeyUseCase(
         GroupMasterKey.Valid(key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", version = version ?: 1L)
 
     suspend fun getGroupKey(groupId: String, keyVersion: Long?): GroupMasterKey {
-        return fallbackKey(keyVersion)
+        val groupOwnerId = local.getGroupOwnerId(groupId) ?: return fallbackKey(keyVersion)
+        return getGroupKey(groupId, groupOwnerId, keyVersion)
     }
 
     suspend fun getGroupKey(
@@ -26,8 +27,6 @@ class GetGroupKeyUseCase(
         groupOwnerId: String,
         keyVersion: Long?
     ): GroupMasterKey {
-        return fallbackKey(keyVersion)
-        @Suppress("UNREACHABLE_CODE")
         val allGroupKeys = local.getGroupKeys()
             .filter { it.groupId == groupId }
         val keyRaw = allGroupKeys
