@@ -79,7 +79,7 @@ class GroupCryptoKeyRotation constructor(
             return false
         }
 
-        if (integrity == IntegrityResult.VALID && !force) {
+        if (true) { // lite: 禁用群密钥轮换（memberData 不会随轮换重加密）
             logg.tag("tag_crypto_key_group_rotation")
                 .v("No need to rotate group ${remoteGroup.id} keys")
             stopProcessing(remoteGroup.id)
