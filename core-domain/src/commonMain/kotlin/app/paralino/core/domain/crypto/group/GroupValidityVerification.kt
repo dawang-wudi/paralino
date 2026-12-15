@@ -391,13 +391,9 @@ enum class IntegrityResult {
         force: Boolean,
         isSharingActive: Boolean
     ): Boolean {
-        return when (this) {
-            IntegrityResult.VALID -> force
-            IntegrityResult.VALID_EXPIRED -> true
-            IntegrityResult.VALID_CHANGED -> true
-            IntegrityResult.MISSING -> isSharingActive
-            IntegrityResult.CORRUPTED -> false
-        }
+        // lite 联调：禁用完整性驱动的密钥轮换（后端简化后完整性签名无法与客户端严格对齐，
+        // 否则会陷入 VALID_CHANGED → 轮换 → 再校验 的死循环）
+        return false
     }
 }
 
