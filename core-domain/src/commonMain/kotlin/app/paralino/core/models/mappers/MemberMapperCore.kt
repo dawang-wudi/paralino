@@ -68,6 +68,7 @@ class MemberMapperCore constructor(
                 )
             )
         }
+        logg.tag("lite_memberdata").d("member=${model.member.ownerUserId} groupKeyValid=${groupKey is GroupMasterKey.Valid} dataLen=${model.member.data.length}")
 
         val verification = getMemberVerification(
             model = model.member,
@@ -405,9 +406,11 @@ class MemberMapperCore constructor(
                     }
                 }
             } catch (e: Exception) {
+                logg.tag("lite_memberdata").w("memberData decrypt fail ${model.ownerUserId} len=${model.data.length}: ${e::class.simpleName}: ${e.message}")
                 CryptoResource.WrongKeyOrData
             }
         } else {
+            logg.tag("lite_memberdata").w("memberData missing group key ${model.ownerUserId} version=${model.groupKeyVersion}")
             CryptoResource.MissingKey
         }
 
