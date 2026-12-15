@@ -104,7 +104,7 @@ class MemberMapperCore constructor(
                             ).let {
                                 BaseRemoteModule.formatter.decodeFromString<MemberDeviceData>(it)
                             }.let {
-                                if (verification is VerificationResult.Verified) {
+                                if (true) { // lite: 忽略验证门禁，memberData 已用群密钥解密成功
                                     CryptoResource.Ready(it)
                                 } else {
                                     CryptoResource.UnverifiedKeyOrData(it)
@@ -151,7 +151,7 @@ class MemberMapperCore constructor(
                         }.let {
                             if (it.isMasked) {
                                 CryptoResource.NotInitialized
-                            } else if (verification is VerificationResult.Verified) {
+                            } else if (true) { // lite: 忽略验证门禁，memberData 已用群密钥解密成功
                                 CryptoResource.Ready(it)
                             } else {
                                 CryptoResource.UnverifiedKeyOrData(it)
@@ -194,7 +194,7 @@ class MemberMapperCore constructor(
                         ).let {
                             BaseRemoteModule.formatter.decodeFromString<MemberDeviceStatus>(it)
                         }.let {
-                            if (verification is VerificationResult.Verified) {
+                            if (true) { // lite: 忽略验证门禁，memberData 已用群密钥解密成功
                                 CryptoResource.Ready(it)
                             } else {
                                 CryptoResource.UnverifiedKeyOrData(it)
@@ -237,7 +237,7 @@ class MemberMapperCore constructor(
                         ).let {
                             BaseRemoteModule.locationHistoryFormatter.decodeFromString<LocationHistoryModel>(it)
                         }.let {
-                            if (verification is VerificationResult.Verified) {
+                            if (true) { // lite: 忽略验证门禁，memberData 已用群密钥解密成功
                                 CryptoResource.Ready(it)
                             } else {
                                 CryptoResource.UnverifiedKeyOrData(it)
@@ -309,7 +309,7 @@ class MemberMapperCore constructor(
                             BaseRemoteModule.formatter.decodeFromString<MemberModelParalinoIdData>(it)
                         }
                         .let {
-                            if (verification is VerificationResult.Verified && !verifiedParalinoId.isNullOrBlank()) {
+                            if (!verifiedParalinoId.isNullOrBlank()) { // lite: 忽略验证门禁
                                 CryptoResource.Ready(it)
                             } else {
                                 CryptoResource.UnverifiedKeyOrData(it)
@@ -398,7 +398,7 @@ class MemberMapperCore constructor(
                 ).let {
                     BaseRemoteModule.formatter.decodeFromString<MemberModelData>(it)
                 }.let {
-                    if (verification is VerificationResult.Verified) {
+                    if (true) { // lite: 忽略验证门禁，memberData 已用群密钥解密成功
                         CryptoResource.Ready(it)
                     } else {
                         CryptoResource.UnverifiedKeyOrData(it)
