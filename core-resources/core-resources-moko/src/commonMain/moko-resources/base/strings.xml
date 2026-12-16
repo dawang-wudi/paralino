@@ -1261,4 +1261,8 @@
     <string name="licence_loadingStep_notFound">License not found</string>
     <string name="licence_loadingStep_invalid">License invalid</string>
     <string name="licence_loadingStep_planActive">License plan conflict</string>
+    <string name="location_request_location_off_title">Location request</string>
+    <string name="location_request_location_off_message">A member is requesting your location, but location services are turned off. Please turn on location to respond.</string>
+    <string name="location_request_permission_missing_title">Location permission needed</string>
+    <string name="location_request_permission_missing_message">A member is requesting your location, but the app has no location permission. Please grant it to respond.</string>
 </resources>
