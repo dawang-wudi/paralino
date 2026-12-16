@@ -79,6 +79,9 @@ workflows:
     environment:
       java: 21
       xcode: latest
+    cache:
+      cache_paths:
+        - ~/.gradle/caches
     scripts:
       - name: Fetch submodules from upstream
         script: |
