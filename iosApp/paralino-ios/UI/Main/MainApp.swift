@@ -78,6 +78,7 @@ struct MainApp: App {
             .environmentObject(appDelegate)
             .environmentObject(appDelegate.locationManager)
             .environmentObject(appState)
+            .onAppear { print("[diag] MainApp ZStack appear") }
             .onOpenURL { url in
                 if let deeplink = DeeplinkType.companion.parse(
                     deeplink: url.absoluteString
