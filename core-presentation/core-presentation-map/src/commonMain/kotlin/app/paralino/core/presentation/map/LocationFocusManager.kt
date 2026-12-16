@@ -106,6 +106,9 @@ class LocationFocusManager(
     }
 
     fun initRealtime() {
+        // keep the push_notifications channel subscribed even in background so the device can
+        // react to location requests while it is still alive (e.g. iOS background location)
+        realtimeManager.startNotificationsSubscription()
         if (deviceApiProvider.appLifecycleState.value.current.activeOrInactive) {
             realtimeManager.startUiDataSubscription()
         } else {
@@ -126,5 +129,6 @@ class LocationFocusManager(
         activePingSubscriptionJob?.cancel()
         activeLocationBoostJob?.cancel()
         realtimeManager.cancelUiDataSubscription()
+        realtimeManager.cancelNotificationsSubscription()
     }
 } 
