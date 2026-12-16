@@ -47,6 +47,19 @@ jobs:
       - name: Create empty production config
         run: touch iosApp/Configuration/production-config.xcconfig
 
+      # lite: 把自建后端地址写进 Info.plist（devServer* 键），并确认 ATS/本地网络 Key 都在
+      - name: Inject dev server config (Info.plist)
+        run: |
+          set -euo pipefail
+          PLIST=iosApp/paralino-ios/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Set :devServerUrl http://172.18.0.176:8081" "$PLIST"
+          $PB -c "Set :devServerKey paralino-lite" "$PLIST"
+          $PB -c "Set :devPublicServerUrl http://172.18.0.176:8081" "$PLIST"
+          $PB -c "Set :devServerCandidates http://172.18.0.176:8081,http://172.20.10.3:8081,http://192.168.213.36:8081" "$PLIST"
+          echo "--- dev config check ---"
+          /usr/libexec/PlistBuddy -c "Print" "$PLIST" | grep -E 'devServer|NSAppTransportSecurity|NSLocalNetwork|internalTesting' || true
+
       - name: Verify zh resources
         run: |
           set -euo pipefail
@@ -69,6 +82,13 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee xcodebuild.log
+
+      - name: Verify built Info.plist
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $APP"
+          plutil -p "$APP/Info.plist" | grep -E 'devServer|NSAppTransportSecurity|NSLocalNetwork|internalTesting' || true
 
       - name: Package unsigned IPA
         run: |
