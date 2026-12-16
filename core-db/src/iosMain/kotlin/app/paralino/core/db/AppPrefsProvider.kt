@@ -4,10 +4,12 @@ import app.paralino.core.models.AppBuildConfig
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.ExperimentalSettingsImplementation
 import com.russhwolf.settings.KeychainSettings
+import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.Settings
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.CFBridgingRelease
 import platform.Foundation.CFBridgingRetain
+import platform.Foundation.NSUserDefaults
 import platform.Security.kSecAttrAccessGroup
 import platform.Security.kSecAttrAccessible
 import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -31,6 +33,22 @@ actual class AppPrefsProvider(appBuildConfig: AppBuildConfig) {
         .takeIf { it.isNotBlank() }
         ?.let { teamId -> "$teamId.${appBuildConfig.appPackageName}.SharedItems" }
 
+    /**
+     * Sideloaded / unsigned builds may have no keychain entitlement at all (errSecMissingEntitlement,
+     * -34018). Constructing AppPrefs would then throw and take the whole app down on launch, so
+     * probe the keychain once and fall back to NSUserDefaults when it is not usable.
+     */
+    private val keychainUsable: Boolean = try {
+        val probe = KeychainSettingsFix(service = "paralino_prefs_probe", accessGroup = sharedAccessGroup)
+        probe.settings.putString("probe", "1")
+        val ok = probe.settings.getStringOrNull("probe") == "1"
+        probe.settings.remove("probe")
+        ok
+    } catch (t: Throwable) {
+        println("AppPrefsProvider: keychain unavailable (${t.message}) - falling back to NSUserDefaults")
+        false
+    }
+
     private val _userSetting = KeychainSettingsFix(
         service = "paralino_prefs_user",
         accessGroup = sharedAccessGroup
@@ -41,10 +59,16 @@ actual class AppPrefsProvider(appBuildConfig: AppBuildConfig) {
     )
 
     @OptIn(ExperimentalSettingsImplementation::class)
-    actual val userSettings: Settings = _userSetting.settings
+    private fun userDefaultsSettings(suite: String): Settings =
+        NSUserDefaultsSettings(NSUserDefaults(suiteName = suite)!!)
 
     @OptIn(ExperimentalSettingsImplementation::class)
-    actual val appSettings: Settings = _appSettings.settings
+    actual val userSettings: Settings = if (keychainUsable) _userSetting.settings
+        else userDefaultsSettings("paralino_prefs_user")
+
+    @OptIn(ExperimentalSettingsImplementation::class)
+    actual val appSettings: Settings = if (keychainUsable) _appSettings.settings
+        else userDefaultsSettings("paralino_prefs_app")
 }
 
 
