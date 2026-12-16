@@ -120,11 +120,16 @@ workflows:
           APP=$(find build/SimDerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)
           echo "APP=$APP"
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" app.paralino.ios.test || true
-          sleep 30
-          xcrun simctl io "$UDID" screenshot sim_shot.png || true
-          xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'processImagePath CONTAINS "paralino"' > sim_log.txt 2>&1 || true
-          tail -80 sim_log.txt || true
+          (xcrun simctl launch --console-pty "$UDID" app.paralino.ios.test > sim_console.txt 2>&1 &) || true
+          sleep 8
+          xcrun simctl io "$UDID" screenshot sim_shot_8s.png || true
+          sleep 17
+          xcrun simctl io "$UDID" screenshot sim_shot_25s.png || true
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact --info --debug --predicate 'processImagePath CONTAINS "paralino"' > sim_log.txt 2>&1 || true
+          echo "=== console ==="
+          tail -80 sim_console.txt || true
+          echo "=== log tail ==="
+          tail -20 sim_log.txt || true
       - name: Dump app container files
         script: |
           set +e
@@ -134,7 +139,9 @@ workflows:
           find "$DATA" -maxdepth 4 -type f | head -50 > sim_container_files.txt
           cat sim_container_files.txt
     artifacts:
-      - sim_shot.png
+      - sim_shot_8s.png
+      - sim_shot_25s.png
+      - sim_console.txt
       - sim_log.txt
       - sim_build.log
       - sim_container_files.txt
