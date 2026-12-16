@@ -28,21 +28,26 @@ class AppDelegate: NSObject, UIApplicationDelegate, ObservableObject, UNUserNoti
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         
+        print("[diag] didFinishLaunching begin")
         locationManager.manager.delegate = locationManager
         
         KoinSetup.initKoin(locationManager: locationManager, appRatingPresenter: appRatingPresenter)
+        print("[diag] koin ready")
         
         Logr.i(tag:"delegate", message: "App start")
         
         UNUserNotificationCenter.current().delegate = self
         
         locationManager.startMonitoringAppState()
+        print("[diag] location monitor started")
         coreAppManager.onAppStart()
+        print("[diag] core app manager started")
         
         BackgroundRefresh.registerAppRefresh()
         BackgroundRefresh.registerNotificationsRefresh()
         BackgroundRefresh.scheduleAppRefresh()
         BackgroundRefresh.scheduleNotificationsRefresh()
+        print("[diag] didFinishLaunching end")
         
         return true
     }
