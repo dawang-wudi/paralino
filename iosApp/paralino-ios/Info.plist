@@ -14,6 +14,8 @@
 		<string>en</string>
 		<string>de</string>
 		<string>hr</string>
+			<string>zh-Hans</string>
+		<string>zh</string>
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
@@ -50,5 +52,20 @@
 	<string>$(serverUrl)</string>
 	<key>revenueCatApiKey</key>
 	<string>$(revenueCatApiKey)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>需要访问本地网络以连接自建的位置共享服务器。</string>
+	<key>devServerUrl</key>
+	<string>$(devServerUrl)</string>
+	<key>devServerKey</key>
+	<string>$(devServerKey)</string>
+	<key>devPublicServerUrl</key>
+	<string>$(devPublicServerUrl)</string>
+	<key>devServerCandidates</key>
+	<string>$(devServerCandidates)</string>
 </dict>
 </plist>
