@@ -40,10 +40,15 @@ struct MainApp: App {
                 if isOrWasActive {
                     switch appState.accountState {
                     case .notInitialized:
-                        VStack {
+                        VStack(spacing: 8) {
                             ProgressView().progressViewStyle(
                                 CircularProgressViewStyle()
                             )
+                            if AppBuildConfig.Companion.shared.instance.isDevMode {
+                                Text("state: notInitialized").font(.caption2).foregroundStyle(.secondary)
+                                Text(AppBuildConfig.Companion.shared.instance.apiServerConfig.serverUrl)
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
                         }
                     case .ready(let data): AppReadyScreen(userState: data)
                     }
@@ -147,9 +152,14 @@ struct AppReadyScreen: View {
         } else if userState is AppAccountState.NO_USER {
             WelcomeScreen()
         } else if userState is AppAccountState.NO_USER_DATA || userState is AppAccountState.DATA_REFRESH {
-            VStack {
+            VStack(spacing: 8) {
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle())
+                if AppBuildConfig.Companion.shared.instance.isDevMode {
+                    Text("state: \(String(describing: type(of: userState)))").font(.caption2).foregroundStyle(.secondary)
+                    Text(AppBuildConfig.Companion.shared.instance.apiServerConfig.serverUrl)
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
             }
         } else if userState is AppAccountState.USER_READY {
             MapRootScreen()
