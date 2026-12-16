@@ -24,7 +24,7 @@ class GetMemberSenderKeyUseCase(
     // lite 联调：sender key 解密/查找失败时退回两端一致的固定密钥
     private fun fallbackSenderKey(): GroupMemberSenderKey.ValidForReadWrite =
         GroupMemberSenderKey.ValidForReadWrite(
-            key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             deviceKeyVersion = 1,
             memberKeyVersion = 0
         )
