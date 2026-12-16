@@ -67,12 +67,17 @@ public class CoreKoinSetup {
         let systemBundleId = Bundle.main.bundleIdentifier ?? "app.paralino.ios"
         let bundleId = systemBundleId.starts(with: "app.paralino.ios.test") ? "app.paralino.ios.test" : "app.paralino.ios"
         
+        // lite: dev server 支持多个候选地址（宿主机 IP 会变），启动时探测 /health 取可达的那个
+        let resolvedDevServerUrl = DevServerResolver.resolve(
+            defaultUrl: Bundle.main.object(forInfoDictionaryKey: "devServerUrl") as? String ?? "",
+            candidatesRaw: Bundle.main.object(forInfoDictionaryKey: "devServerCandidates") as? String ?? ""
+        )
         let appBuildConfig = AppBuildConfig(
             prodServerConfig: BackendResourceIDs.shared.productionServerConfig,
             devServerConfig: ApiServerConfig(
-                serverUrl: Bundle.main.object(forInfoDictionaryKey: "devServerUrl") as? String ?? "",
+                serverUrl: resolvedDevServerUrl,
                 projectId: Bundle.main.object(forInfoDictionaryKey: "devServerKey") as? String ?? "",
-                publicServerUrl: Bundle.main.object(forInfoDictionaryKey: "devPublicServerUrl") as? String ?? ""
+                publicServerUrl: resolvedDevServerUrl
             ),
             billingRCApiKey: Bundle.main.object(forInfoDictionaryKey: "revenueCatApiKey") as? String,
             iOSTeamId: Bundle.main.object(forInfoDictionaryKey: "TEAM_ID") as! String,
@@ -143,4 +148,116 @@ public class CoreKoinSetup {
 nonisolated(unsafe) private var _koin: Koin_coreKoin?
 var koin: Koin_coreKoin {
     return _koin!
+}
+
+
+// MARK: - lite: dev server 多地址探测
+
+/// 候选地址（Info.plist `devServerCandidates`，逗号分隔）里并发探测 /health，选第一个可达的；
+/// 结果缓存 60 秒。全部探测失败时回退到上次成功的地址（或第一个候选）。
+final class DevServerResolver {
+
+    private static let resolvedKey = "lite.devServer.resolvedUrl"
+    private static let checkedAtKey = "lite.devServer.checkedAt"
+    private static let probeTimeout: TimeInterval = 0.6
+    private static let reProbeInterval: TimeInterval = 60
+
+    private final class HitStore: @unchecked Sendable {
+        private let lock = NSLock()
+        private var hits: [String?]
+
+        init(count: Int) {
+            hits = [String?](repeating: nil, count: count)
+        }
+
+        func set(_ url: String, at index: Int) {
+            lock.lock()
+            hits[index] = url
+            lock.unlock()
+        }
+
+        func firstHit() -> String? {
+            lock.lock()
+            defer { lock.unlock() }
+            return hits.compactMap { $0 }.first
+        }
+    }
+
+    private final class ProbeFlag: @unchecked Sendable {
+        private let lock = NSLock()
+        private var ok = false
+
+        func set(_ value: Bool) {
+            lock.lock()
+            ok = value
+            lock.unlock()
+        }
+
+        func get() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return ok
+        }
+    }
+
+    static func resolve(defaultUrl: String, candidatesRaw: String) -> String {
+        let candidates = candidatesRaw
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let fallback = defaultUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        var list = candidates
+        if !fallback.isEmpty && !list.contains(fallback) { list.append(fallback) }
+        if list.isEmpty { return fallback }
+
+        let defaults = UserDefaults.standard
+        let now = Date().timeIntervalSince1970
+        if let cached = defaults.string(forKey: resolvedKey), list.contains(cached),
+           now - defaults.double(forKey: checkedAtKey) < reProbeInterval {
+            return cached
+        }
+
+        let store = HitStore(count: list.count)
+        let group = DispatchGroup()
+        for (index, url) in list.enumerated() {
+            group.enter()
+            DispatchQueue.global(qos: .utility).async {
+                defer { group.leave() }
+                if probe(url: url) {
+                    store.set(url, at: index)
+                }
+            }
+        }
+        _ = group.wait(timeout: .now() + probeTimeout + 0.3)
+
+        let picked = store.firstHit()
+            ?? defaults.string(forKey: resolvedKey)
+            ?? list[0]
+
+        defaults.set(picked, forKey: resolvedKey)
+        defaults.set(now, forKey: checkedAtKey)
+        return picked
+    }
+
+    private static func probe(url baseUrl: String) -> Bool {
+        var trimmed = baseUrl
+        while trimmed.hasSuffix("/") { trimmed.removeLast() }
+        guard let url = URL(string: trimmed + "/health") else { return false }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = probeTimeout
+        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+
+        let flag = ProbeFlag()
+        let semaphore = DispatchSemaphore(value: 0)
+        let task = URLSession.shared.dataTask(with: request) { _, response, error in
+            if error == nil, let http = response as? HTTPURLResponse, http.statusCode == 200 {
+                flag.set(true)
+            }
+            semaphore.signal()
+        }
+        task.resume()
+        _ = semaphore.wait(timeout: .now() + probeTimeout + 0.2)
+        return flag.get()
+    }
 }
