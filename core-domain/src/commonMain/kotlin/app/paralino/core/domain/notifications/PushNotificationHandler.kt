@@ -279,7 +279,7 @@ class PushNotificationHandler constructor(
             PushNotificationType.GROUP_MEMBER_ADDED -> groupPresenter
             PushNotificationType.GROUP_MEMBER_DELETED -> null
             PushNotificationType.LOCATION_STARTED -> groupPresenter
-            PushNotificationType.LOCATION_REQUEST -> null
+            PushNotificationType.LOCATION_REQUEST -> groupPresenter
             PushNotificationType.LOCATION_FOCUS -> null
         }
     }
