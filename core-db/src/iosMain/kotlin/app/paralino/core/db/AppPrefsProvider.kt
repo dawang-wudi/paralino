@@ -20,13 +20,24 @@ import kotlin.native.ref.createCleaner
 
 actual class AppPrefsProvider(appBuildConfig: AppBuildConfig) {
 
+    /**
+     * Normally the items live in the shared keychain group owned by the signing team.
+     * Sideloaded / self-signed builds don't have that entitlement, so the computed
+     * "<team-id>.<bundle-id>.SharedItems" group would be invalid and every keychain
+     * call would fail with errSecMissingEntitlement (-34018). In that case we simply
+     * fall back to the app's default keychain access group.
+     */
+    private val sharedAccessGroup: String? = appBuildConfig.iOSTeamId
+        .takeIf { it.isNotBlank() }
+        ?.let { teamId -> "$teamId.${appBuildConfig.appPackageName}.SharedItems" }
+
     private val _userSetting = KeychainSettingsFix(
         service = "paralino_prefs_user",
-        accessGroup = "${appBuildConfig.iOSTeamId}.${appBuildConfig.appPackageName}.SharedItems"
+        accessGroup = sharedAccessGroup
     )
     private val _appSettings = KeychainSettingsFix(
         service = "paralino_prefs_app",
-        accessGroup = "${appBuildConfig.iOSTeamId}.${appBuildConfig.appPackageName}.SharedItems"
+        accessGroup = sharedAccessGroup
     )
 
     @OptIn(ExperimentalSettingsImplementation::class)
@@ -42,6 +53,7 @@ actual class AppPrefsProvider(appBuildConfig: AppBuildConfig) {
  * Copy of: https://github.com/russhwolf/multiplatform-settings/blob/main/multiplatform-settings/src/appleMain/kotlin/com/russhwolf/settings/KeychainSettings.kt
  * Added kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly options to saving and updating data
  * Added kSecAttrAccessGroup to specific app group to share keychain items
+ * Falls back to the default keychain access group when no shared group is available
  * TODO remove when and if support is added directly to library
  */
 
@@ -50,7 +62,7 @@ actual class AppPrefsProvider(appBuildConfig: AppBuildConfig) {
     ExperimentalSettingsApi::class,
     ExperimentalSettingsImplementation::class
 )
-private class KeychainSettingsFix(service: String, accessGroup: String) {
+private class KeychainSettingsFix(service: String, accessGroup: String?) {
 
     @OptIn(ExperimentalNativeApi::class)
     private val serviceCleaner: Cleaner?
@@ -62,19 +74,27 @@ private class KeychainSettingsFix(service: String, accessGroup: String) {
 
     init {
         val cfService = CFBridgingRetain(service)
-        val cfGroup = CFBridgingRetain(accessGroup)
+        val cfGroup = accessGroup?.let { group -> CFBridgingRetain(group) }
 
-        settings = KeychainSettings(
-            kSecClass to kSecClassGenericPassword,
-            kSecAttrService to cfService,
-            kSecAttrAccessGroup to cfGroup,
-            kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        )
+        settings = if (cfGroup == null) {
+            KeychainSettings(
+                kSecClass to kSecClassGenericPassword,
+                kSecAttrService to cfService,
+                kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            )
+        } else {
+            KeychainSettings(
+                kSecClass to kSecClassGenericPassword,
+                kSecAttrService to cfService,
+                kSecAttrAccessGroup to cfGroup,
+                kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            )
+        }
 
         @OptIn(ExperimentalNativeApi::class)
         serviceCleaner = createCleaner(cfService) { CFBridgingRelease(it) }
 
         @OptIn(ExperimentalNativeApi::class)
-        groupCleaner = createCleaner(cfGroup) { CFBridgingRelease(it) }
+        groupCleaner = cfGroup?.let { group -> createCleaner(group) { CFBridgingRelease(it) } }
     }
 }
