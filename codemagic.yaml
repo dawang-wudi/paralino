@@ -1,0 +1,72 @@
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      java: 21
+      xcode: latest
+    cache:
+      cache_paths:
+        - ~/.gradle/caches
+    scripts:
+      - name: Fetch submodules from upstream
+        script: |
+          set -euo pipefail
+          git config --global url."https://github.com/paralino/".insteadOf "https://github.com/dawang-wudi/"
+          git submodule sync --recursive
+          git submodule update --init --recursive --depth=1
+          git submodule status --recursive
+      - name: Inject dev server config into Info.plist
+        script: |
+          set -euo pipefail
+          PLIST=iosApp/paralino-ios/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Set :devServerUrl http://172.18.0.176:8081" "$PLIST"
+          $PB -c "Set :devServerKey paralino-lite" "$PLIST"
+          $PB -c "Set :devPublicServerUrl http://172.18.0.176:8081" "$PLIST"
+          $PB -c "Set :devServerCandidates http://172.18.0.176:8081,http://172.20.10.3:8081,http://192.168.213.36:8081" "$PLIST"
+          plutil -replace TEAM_ID -string "" "$PLIST"
+          plutil -replace revenueCatApiKey -string "" "$PLIST"
+          plutil -replace glitchTipDSNiOS -string "" "$PLIST"
+          plutil -replace paralinoServerUrl -string "" "$PLIST"
+          plutil -replace paralinoServerKey -string "" "$PLIST"
+          plutil -replace paralinoPublicServerUrl -string "" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print" "$PLIST" | grep -E 'devServer|NSAppTransportSecurity|NSLocalNetwork' || true
+      - name: Verify zh resources
+        script: |
+          set -euo pipefail
+          ls -l core-resources/core-resources-moko/src/commonMain/moko-resources/zh/
+          test "$(grep -c '<string name=' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml)" -eq 1260
+      - name: Build shared framework (Kotlin/Native)
+        script: ./gradlew :shared:linkDebugFrameworkIosArm64 --no-daemon --stacktrace
+      - name: Build iOS app (no code signing)
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project iosApp/paralino-ios.xcodeproj \
+            -scheme paralino-ios \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee xcodebuild.log
+      - name: Verify built Info.plist
+        script: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $APP"
+          plutil -p "$APP/Info.plist" | grep -E 'devServer|NSAppTransportSecurity|NSLocalNetwork|internalTesting' || true
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry paralino-zh-unsigned.ipa Payload
+          ls -lh paralino-zh-unsigned.ipa
+    artifacts:
+      - paralino-zh-unsigned.ipa
+      - xcodebuild.log
