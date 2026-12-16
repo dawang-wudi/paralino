@@ -43,13 +43,17 @@ class MainAppObject: ObservableObject {
     private var deeplinkTask: Task<Void, Never>?
     
     init() {
+        print("[diag] MainAppObject init begin")
         vm = KoinIOS.ViewModels.shared.mainVM
+        print("[diag] mainVM ready")
         vm.observe(flow: vm.uiState) { [weak self] state in
+            print("[diag] uiState: \(String(describing: state))")
             if let uiState = state as? MainActivityState {
                 self?.uiState = uiState
                 self?.processDeeplink(deeplink: uiState.pendingDeeplinkType)
             }
         }
+        print("[diag] MainAppObject init end")
     }
     
     private func processDeeplink(deeplink: DeeplinkType?) {
