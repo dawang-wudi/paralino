@@ -11,6 +11,9 @@ import app.paralino.core.models.raw.PushNotificationImportance
 import app.paralino.core.models.raw.PushNotificationRaw
 import app.paralino.core.models.raw.PushNotificationType
 import app.paralino.core.provider.ICoroutineScopeProvider
+import app.paralino.core.provider.IDeviceApiProvider
+import app.paralino.core.provider.localizedString
+import app.paralino.core.resources.moko.*
 import app.paralino.core.repo.LocationSharingManager
 import app.paralino.core.repo.base.AccessLogDataSource
 import app.paralino.core.repo.location.LocationPerformanceManager
@@ -29,6 +32,7 @@ class LocationRequestNotificationProcessor(
     private val memberIdUseCase: UserMemberIdUseCase,
     private val coroutineScopeProvider: ICoroutineScopeProvider,
     private val accessLogSource: AccessLogDataSource,
+    private val deviceApiProvider: IDeviceApiProvider,
 ) : BaseNotificationProcessor(accessLogSource) {
 
     override suspend fun constructPushPayload(
@@ -68,7 +72,43 @@ class LocationRequestNotificationProcessor(
             }
         }
 
+        if (push.pushType == PushNotificationType.LOCATION_REQUEST) {
+            try {
+                buildLocationOffPayload(push)?.let { return it }
+            } catch (e: Exception) {
+                logg.tag("location_performance").w("Error building location-off notification: ${e.message}")
+            }
+        }
+
         return null
+    }
+
+    private suspend fun buildLocationOffPayload(push: PushNotificationRaw): IPushNotificationPresenter.Payload? {
+        val status = deviceApiProvider.locationStatusProvider.currentStatus
+        val isGpsOff = !status.isGpsOn
+        val missingPermission = !status.isAnyLocationPermissionAllowed
+        if (!isGpsOff && !missingPermission) return null
+
+        val title = if (isGpsOff) {
+            MR.strings.location_request_location_off_title.localizedString()
+        } else {
+            MR.strings.location_request_permission_missing_title.localizedString()
+        }
+        val message = if (isGpsOff) {
+            MR.strings.location_request_location_off_message.localizedString()
+        } else {
+            MR.strings.location_request_permission_missing_message.localizedString()
+        }
+
+        return IPushNotificationPresenter.Payload(
+            notificationId = "location_request_off_${push.id}".hashCode(),
+            notificationGroupId = null,
+            title = title,
+            message = message,
+            timeMillis = push.createdAt.toEpochMilliseconds(),
+            timeInfo = null,
+            loggerTag = "location_request_notification"
+        )
     }
 
     private suspend fun updateStatusAndPerformance(
