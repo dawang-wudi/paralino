@@ -1260,4 +1260,8 @@
     <string name="licence_loadingStep_notFound">未找到许可证</string>
     <string name="licence_loadingStep_invalid">许可证无效</string>
     <string name="licence_loadingStep_planActive">许可证套餐冲突</string>
+    <string name="location_request_location_off_title">位置请求</string>
+    <string name="location_request_location_off_message">有成员请求你的位置，但设备定位已关闭。请开启定位服务后重试。</string>
+    <string name="location_request_permission_missing_title">需要定位权限</string>
+    <string name="location_request_permission_missing_message">有成员请求你的位置，但应用没有定位权限。请授予定位权限后重试。</string>
 </resources>
