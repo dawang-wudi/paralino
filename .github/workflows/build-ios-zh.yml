@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-zh-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     name: Build unsigned IPA
