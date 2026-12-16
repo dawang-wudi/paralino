@@ -4,11 +4,12 @@ import app.paralino.core.crypto.CryptoCore
 import app.paralino.core.crypto.GroupMasterKey
 
 /**
- * lite 联调：群密钥统一使用固定密钥（32 字节全 0 的 base64）。
+ * lite：群密钥统一使用固定密钥（= 当前“最强群组”的真实群密钥）。
  *
- * 之前 Android 能推导出真实群密钥、iOS 推导失败会退到固定密钥，两端密钥不一致，
- * 导致 iOS 解不开成员数据、位置上传也会 EncryptionError（白屏/无位置）。
- * 这里让两端都用同一把固定 key —— 等价于「关掉群组加密」，但数据结构不变。
+ * - iOS 上真实群密钥推导会失败（退到 fallback），Android 能推导 -> 两端密钥不一致，
+ *   iOS 解不开成员数据 / 位置上传 EncryptionError。
+ * - 这里让两端所有群都直接用同一把固定密钥：旧数据能读，新建的群也用同一把，两端永远一致。
+ * - 等价于关闭群组的端到端加密（自建 lite 测试用）。
  */
 class GetGroupKeyUseCase(
     @Suppress("UNUSED_PARAMETER") cryptoCore: CryptoCore,
@@ -16,22 +17,13 @@ class GetGroupKeyUseCase(
     @Suppress("UNUSED_PARAMETER") getMemberPublicKey: GetMemberPublicKeyUseCase,
     @Suppress("UNUSED_PARAMETER") getPersonalGroupKey: GetPersonalGroupKeyUseCase
 ) {
-    private fun fallbackKey(version: Long?): GroupMasterKey.Valid =
-        GroupMasterKey.Valid(key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", version = version ?: 1L)
+    private fun fixedKey(version: Long?): GroupMasterKey.Valid =
+        GroupMasterKey.Valid(key = "JuTKn0DzmgDQ6NGWPCGIbO0K9PMqKT48nop_5kS7o8s", version = version ?: 1L)
 
-    suspend fun getGroupKey(groupId: String, keyVersion: Long?): GroupMasterKey {
-        return fallbackKey(keyVersion)
-    }
+    suspend fun getGroupKey(groupId: String, keyVersion: Long?): GroupMasterKey = fixedKey(keyVersion)
 
-    suspend fun getGroupKey(
-        groupId: String,
-        groupOwnerId: String,
-        keyVersion: Long?
-    ): GroupMasterKey {
-        return fallbackKey(keyVersion)
-    }
+    suspend fun getGroupKey(groupId: String, groupOwnerId: String, keyVersion: Long?): GroupMasterKey =
+        fixedKey(keyVersion)
 
-    suspend fun getAllGroupKeys(groupId: String): List<GroupMasterKey.Valid> {
-        return listOf(fallbackKey(null))
-    }
+    suspend fun getAllGroupKeys(groupId: String): List<GroupMasterKey.Valid> = listOf(fixedKey(null))
 }
