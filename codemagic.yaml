@@ -20,6 +20,7 @@ workflows:
       - name: Inject dev server config into Info.plist
         script: |
           set -euo pipefail
+          touch iosApp/Configuration/production-config.xcconfig
           PLIST=iosApp/paralino-ios/Info.plist
           PB=/usr/libexec/PlistBuddy
           $PB -c "Set :devServerUrl http://172.18.0.176:8081" "$PLIST"
