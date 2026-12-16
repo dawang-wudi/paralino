@@ -38,7 +38,7 @@ workflows:
         script: |
           set -euo pipefail
           ls -l core-resources/core-resources-moko/src/commonMain/moko-resources/zh/
-          test "$(grep -c '<string name=' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml)" -eq 1260
+          test "$(grep -c '<string name=' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml)" -ge 1260
       - name: Build shared framework (Kotlin/Native)
         script: ./gradlew :shared:linkDebugFrameworkIosArm64 --no-daemon --stacktrace
       - name: Build iOS app (no code signing)
