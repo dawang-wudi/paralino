@@ -57,6 +57,13 @@ jobs:
           $PB -c "Set :devServerKey paralino-lite" "$PLIST"
           $PB -c "Set :devPublicServerUrl http://172.18.0.176:8081" "$PLIST"
           $PB -c "Set :devServerCandidates http://172.18.0.176:8081,http://172.20.10.3:8081,http://192.168.213.36:8081" "$PLIST"
+          # 未定义变量别留字面量 $(VAR)：TEAM_ID 空 -> 走无 App Group 的 Keychain 回退
+          plutil -replace TEAM_ID -string "" "$PLIST"
+          plutil -replace revenueCatApiKey -string "" "$PLIST"
+          plutil -replace glitchTipDSNiOS -string "" "$PLIST"
+          plutil -replace paralinoServerUrl -string "" "$PLIST"
+          plutil -replace paralinoServerKey -string "" "$PLIST"
+          plutil -replace paralinoPublicServerUrl -string "" "$PLIST"
           echo "--- dev config check ---"
           /usr/libexec/PlistBuddy -c "Print" "$PLIST" | grep -E 'devServer|NSAppTransportSecurity|NSLocalNetwork|internalTesting' || true
 
