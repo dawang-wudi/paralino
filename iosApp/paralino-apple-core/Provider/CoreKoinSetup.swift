@@ -181,6 +181,12 @@ final class DevServerResolver {
             defer { lock.unlock() }
             return hits.compactMap { $0 }.first
         }
+
+        func contains(_ url: String) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return hits.contains(where: { $0 == url })
+        }
     }
 
     private final class ProbeFlag: @unchecked Sendable {
@@ -230,9 +236,14 @@ final class DevServerResolver {
         }
         _ = group.wait(timeout: .now() + probeTimeout + 0.3)
 
-        let picked = store.firstHit()
-            ?? defaults.string(forKey: resolvedKey)
-            ?? list[0]
+        // 已缓存地址仍可达时优先保持：切换 origin 会让 cookie/session 失效
+        let cachedUrl = defaults.string(forKey: resolvedKey)
+        let picked: String
+        if let c = cachedUrl, store.contains(c) {
+            picked = c
+        } else {
+            picked = store.firstHit() ?? cachedUrl ?? list[0]
+        }
 
         defaults.set(picked, forKey: resolvedKey)
         defaults.set(now, forKey: checkedAtKey)
