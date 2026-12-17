@@ -23,10 +23,10 @@ workflows:
           touch iosApp/Configuration/production-config.xcconfig
           PLIST=iosApp/paralino-ios/Info.plist
           PB=/usr/libexec/PlistBuddy
-          $PB -c "Set :devServerUrl http://172.18.0.176:8081" "$PLIST"
+          $PB -c "Set :devServerUrl http://123.57.223.181:8081" "$PLIST"
           $PB -c "Set :devServerKey paralino-lite" "$PLIST"
-          $PB -c "Set :devPublicServerUrl http://172.18.0.176:8081" "$PLIST"
-          $PB -c "Set :devServerCandidates http://172.18.0.176:8081,http://172.20.10.3:8081,http://192.168.213.36:8081" "$PLIST"
+          $PB -c "Set :devPublicServerUrl http://123.57.223.181:8081" "$PLIST"
+          $PB -c "Set :devServerCandidates http://123.57.223.181:8081" "$PLIST"
           plutil -replace TEAM_ID -string "" "$PLIST"
           plutil -replace revenueCatApiKey -string "" "$PLIST"
           plutil -replace glitchTipDSNiOS -string "" "$PLIST"
