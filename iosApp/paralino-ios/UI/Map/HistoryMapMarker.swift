@@ -76,10 +76,11 @@ class HistoryMapMarkerData: MKPointAnnotation, ObservableObject, Identifiable {
     
     @Published dynamic var data: LocationHistoryPointState {
         didSet {
+            // lite: WGS-84 -> GCJ-02（高德瓦片）
             coordinate = CLLocationCoordinate2D(
                 latitude: data.lat!.doubleValue,
                 longitude: data.lng!.doubleValue
-            )
+            ).gcj02
         }
     }
     
@@ -91,10 +92,11 @@ class HistoryMapMarkerData: MKPointAnnotation, ObservableObject, Identifiable {
         data = point
         self.id = id
         super.init()
+        // lite: WGS-84 -> GCJ-02（高德瓦片）
         coordinate = CLLocationCoordinate2D(
             latitude: data.lat!.doubleValue,
             longitude: data.lng!.doubleValue
-        )
+        ).gcj02
     }
 }
 
