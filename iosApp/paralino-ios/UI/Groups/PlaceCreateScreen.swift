@@ -107,7 +107,8 @@ class PlaceCreateState: BaseMapObservableObject {
     override func regionFinishedUpdating() {
         super.regionFinishedUpdating()
         if let position = cameraPosition.cameraRect {
-            let region = MKCoordinateRegion.init(position).center
+            // lite: 相机区域是 GCJ-02（高德瓦片），转回业务坐标 WGS-84
+            let region = MKCoordinateRegion.init(position).center.wgs84
             vm.onEvent(event: CreatePlaceScreenUiEventOnMapPositionChanged(position: LatLng(lat: region.latitude, lng: region.longitude)))
         }
     }
