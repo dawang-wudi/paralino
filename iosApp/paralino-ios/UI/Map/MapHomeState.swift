@@ -167,7 +167,7 @@ class MapHomeState : BaseMapObservableObject {
                 HistoryStartStopMapMarkerData(
                     pointId: p.pointId,
                     label: "A",
-                    coordinate: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue)
+                    coordinate: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue).gcj02
                 )
             ]
         }
@@ -179,7 +179,7 @@ class MapHomeState : BaseMapObservableObject {
                 HistoryStartStopMapMarkerData(
                     pointId: first.pointId,
                     label: "A",
-                    coordinate: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue)
+                    coordinate: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue).gcj02
                 )
             )
         }
@@ -188,7 +188,7 @@ class MapHomeState : BaseMapObservableObject {
                 HistoryStartStopMapMarkerData(
                     pointId: last.pointId,
                     label: "B",
-                    coordinate: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue)
+                    coordinate: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue).gcj02
                 )
             )
         }
@@ -205,7 +205,7 @@ class MapHomeState : BaseMapObservableObject {
             .compactMap {
                 if let lat = $0.lat, let lng = $0.lng, let acc = $0.accuracy {
                     let region = MKCoordinateRegion.init(
-                        center: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue),
+                        center: CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue).gcj02,
                         latitudinalMeters: max(acc.doubleValue * 2, 250),
                         longitudinalMeters: max(acc.doubleValue * 2, 250)
                     )
