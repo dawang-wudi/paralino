@@ -1265,4 +1265,10 @@
     <string name="location_request_location_off_message">A member is requesting your location, but location services are turned off. Please turn on location to respond.</string>
     <string name="location_request_permission_missing_title">Location permission needed</string>
     <string name="location_request_permission_missing_message">A member is requesting your location, but the app has no location permission. Please grant it to respond.</string>
+    <string name="location_view_notification_focus_title">Viewing your location</string>
+    <string name="location_view_notification_focus_message">A member is viewing your location</string>
+    <string name="location_view_notification_focus_message_name">%1$s is viewing your location</string>
+    <string name="location_view_notification_request_title">Location request</string>
+    <string name="location_view_notification_request_message">A member is requesting your location</string>
+    <string name="location_view_notification_request_message_name">%1$s is requesting your location</string>
 </resources>
