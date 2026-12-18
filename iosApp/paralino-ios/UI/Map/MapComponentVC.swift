@@ -17,6 +17,10 @@ class MapComponentVC: UIViewController, UIGestureRecognizerDelegate {
     private var cancellables = Set<AnyCancellable>()
     private let positionAnimator = ValueAnimator()
     
+    // lite: 高德瓦片底图（GCJ-02 坐标），与安卓端一致
+    private var isSatelliteMode = false
+    private var tileOverlays: [MKTileOverlay] = []
+    
     var onMapTap: ((CLLocationCoordinate2D) -> Void)?
     var onMapLongPress: ((CLLocationCoordinate2D) -> Void)?
     var onMapPan: (() -> Void)?
@@ -79,9 +83,10 @@ class MapComponentVC: UIViewController, UIGestureRecognizerDelegate {
         }
 
         let showPrivacyZoneButton = mapState?.showTapActionPrivacyZoneButton ?? true
+        let tappedGcj = CLLocationCoordinate2D(latitude: tappedState.lat, longitude: tappedState.lng).gcj02
         let shouldReplace = existingMarker == nil
-            || existingMarker?.coordinate.latitude != tappedState.lat
-            || existingMarker?.coordinate.longitude != tappedState.lng
+            || existingMarker?.coordinate.latitude != tappedGcj.latitude
+            || existingMarker?.coordinate.longitude != tappedGcj.longitude
             || existingMarker?.showPrivacyZoneButton != showPrivacyZoneButton
 
         guard shouldReplace else { return }
@@ -215,7 +220,23 @@ class MapComponentVC: UIViewController, UIGestureRecognizerDelegate {
     }
     
     func setMapStyle(satellite: Bool) {
-        mapView.mapType = satellite ? .hybrid : .standard
+        // lite: 苹果底图换成高德瓦片（GCJ-02 坐标），与安卓端一致
+        isSatelliteMode = satellite
+        if !tileOverlays.isEmpty {
+            mapView.removeOverlays(tileOverlays)
+            tileOverlays = []
+        }
+        if satellite {
+            let satelliteOverlay = AMapTileOverlay(hostPrefix: "webst", query: "style=6", canReplaceMapContent: true)
+            let labelsOverlay = AMapTileOverlay(hostPrefix: "webst", query: "style=8", canReplaceMapContent: false)
+            tileOverlays = [satelliteOverlay, labelsOverlay]
+            mapView.addOverlay(satelliteOverlay, level: .aboveLabels)
+            mapView.addOverlay(labelsOverlay, level: .aboveLabels)
+        } else {
+            let standardOverlay = AMapTileOverlay(hostPrefix: "webrd", query: "lang=zh_cn&size=1&scale=1&style=8", canReplaceMapContent: true)
+            tileOverlays = [standardOverlay]
+            mapView.addOverlay(standardOverlay, level: .aboveLabels)
+        }
         refreshAnnotations()
     }
     
@@ -257,7 +278,9 @@ class MapComponentVC: UIViewController, UIGestureRecognizerDelegate {
     private func updatePolyline(_ polylinePoints: [CLLocationCoordinate2D]) {
         
         let existingOverlays = mapView.overlays.filter { $0 is MKPolyline }
-        let polyline = MKPolyline(coordinates: polylinePoints, count: polylinePoints.count)
+        // lite: WGS-84 -> GCJ-02（高德瓦片）
+        let gcjPoints = polylinePoints.map { $0.gcj02 }
+        let polyline = MKPolyline(coordinates: gcjPoints, count: gcjPoints.count)
         
         mapView.removeOverlays(existingOverlays)
         mapView.addOverlay(polyline)
@@ -343,14 +366,16 @@ class MapComponentVC: UIViewController, UIGestureRecognizerDelegate {
     @objc private func handleMapTap(_ gesture: UITapGestureRecognizer) {
         let point = gesture.location(in: mapView)
         let coordinate = mapView.convert(point, toCoordinateFrom: mapView)
-        onMapTap?(coordinate)
+        // lite: 高德瓦片是 GCJ-02，转回业务坐标 WGS-84
+        onMapTap?(coordinate.wgs84)
     }
     
     @objc private func handleMapLongPress(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else { return }
         let point = gesture.location(in: mapView)
         let coordinate = mapView.convert(point, toCoordinateFrom: mapView)
-        onMapLongPress?(coordinate)
+        // lite: 高德瓦片是 GCJ-02，转回业务坐标 WGS-84
+        onMapLongPress?(coordinate.wgs84)
     }
     
     @objc private func handleMapPan(_ gesture: UIPanGestureRecognizer) {
@@ -573,9 +598,12 @@ extension MapComponentVC: MKMapViewDelegate {
     }
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        if let tileOverlay = overlay as? MKTileOverlay {
+            return MKTileOverlayRenderer(tileOverlay: tileOverlay)
+        }
         if let circle = overlay as? MapCircleOverlay {
             let renderer = MKCircleRenderer(circle: circle)
-            let isSatellite = mapView.mapType == .hybrid
+            let isSatellite = isSatelliteMode
             let isDark = traitCollection.userInterfaceStyle == .dark
             let style = circleStyle(for: circle.pinType, isSatellite: isSatellite, isDark: isDark)
             renderer.fillColor = style.fill
@@ -588,7 +616,7 @@ extension MapComponentVC: MKMapViewDelegate {
         } else if let polyline = overlay as? MKPolyline {
             let renderer = MKPolylineRenderer(polyline: polyline)
             
-            let color = (mapView.mapType == .hybrid || traitCollection.userInterfaceStyle == .dark)
+            let color = (isSatelliteMode || traitCollection.userInterfaceStyle == .dark)
             ? UIColor(withAlphaRGB: AppColors.Raw.redMain)
             : UIColor(withAlphaRGB: AppColors.Raw.lightThemePrimary)
             
