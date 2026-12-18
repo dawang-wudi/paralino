@@ -10,6 +10,7 @@
 import Foundation
 import CoreLocation
 import MapKit
+import UIKit
 
 enum MapCoordinates {
     private static let a = 6378245.0
@@ -80,6 +81,9 @@ extension CLLocationCoordinate2D {
 /// - 标准图：webrd0{1..4} style=8
 /// - 卫星图：webst0{1..4} style=6（替换底图） + 路网标注 style=8
 final class AMapTileOverlay: MKTileOverlay {
+    /// 高德瓦片最多到 z=18，更高层级由本类用 z=18 的表亲瓦片裁剪放大
+    static let maxNativeZoom = 18
+
     private let hostPrefix: String
     private let query: String
 
@@ -89,7 +93,7 @@ final class AMapTileOverlay: MKTileOverlay {
         super.init(urlTemplate: nil)
         self.canReplaceMapContent = canReplaceMapContent
         self.minimumZ = 3
-        self.maximumZ = 18
+        self.maximumZ = 20
         self.tileSize = CGSize(width: 256, height: 256)
     }
 
@@ -100,5 +104,52 @@ final class AMapTileOverlay: MKTileOverlay {
             return url
         }
         return URL(string: "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=\(path.x)&y=\(path.y)&z=\(path.z)")!
+    }
+
+    override func loadTile(at path: MKTileOverlayPath, result: @escaping (Data?, Error?) -> Void) {
+        if path.z <= AMapTileOverlay.maxNativeZoom {
+            super.loadTile(at: path, result: result)
+            return
+        }
+
+        // 放大超过 z=18 后高德只返回 1x1 透明图（地图会变网格）：
+        // 取对应 z=18 的瓦片，裁剪出该子区域再放大到瓦片尺寸。
+        let dz = min(path.z - AMapTileOverlay.maxNativeZoom, 6)
+        let parentX = path.x >> dz
+        let parentY = path.y >> dz
+        let parentPath = MKTileOverlayPath(
+            x: parentX,
+            y: parentY,
+            z: AMapTileOverlay.maxNativeZoom,
+            contentScaleFactor: 1
+        )
+        let url = self.url(forTilePath: parentPath)
+
+        URLSession.shared.dataTask(with: url) { data, _, error in
+            guard let data = data, let image = UIImage(data: data), let cg = image.cgImage else {
+                result(nil, error)
+                return
+            }
+            let cropSize = CGFloat(cg.width) / CGFloat(1 << dz)
+            let offsetX = CGFloat(path.x - (parentX << dz)) * cropSize
+            let offsetY = CGFloat(path.y - (parentY << dz)) * cropSize
+            let cropRect = CGRect(x: offsetX, y: offsetY, width: cropSize, height: cropSize)
+            guard let cropped = cg.cropping(to: cropRect) else {
+                result(nil, nil)
+                return
+            }
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let renderer = UIGraphicsImageRenderer(
+                size: CGSize(width: cg.width, height: cg.height),
+                format: format
+            )
+            let scaled = renderer.image { _ in
+                UIImage(cgImage: cropped).draw(
+                    in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height)
+                )
+            }
+            result(scaled.pngData(), nil)
+        }.resume()
     }
 }
