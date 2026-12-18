@@ -17,7 +17,8 @@ final class MapTapActionMarkerData: NSObject, MKAnnotation {
     dynamic var coordinate: CLLocationCoordinate2D
 
     init(lat: Double, lng: Double, showPrivacyZoneButton: Bool) {
-        coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lng)
+        // lite: WGS-84 -> GCJ-02（高德瓦片）
+        coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lng).gcj02
         self.showPrivacyZoneButton = showPrivacyZoneButton
     }
 }
