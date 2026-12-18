@@ -108,10 +108,11 @@ class MapAnnotatedItem: MKPointAnnotation, ObservableObject, Identifiable {
         didSet {
             title = data.title
             subtitle = data.title
+            // lite: WGS-84 -> GCJ-02（高德瓦片）
             coordinate = CLLocationCoordinate2D(
                 latitude: data.lat,
                 longitude: data.lng
-            )
+            ).gcj02
             radius = Double(data.accuracy)
         }
     }
@@ -124,10 +125,11 @@ class MapAnnotatedItem: MKPointAnnotation, ObservableObject, Identifiable {
         super.init()
         title = marker.title
         subtitle = marker.title
+        // lite: WGS-84 -> GCJ-02（高德瓦片）
         coordinate = CLLocationCoordinate2D(
             latitude: marker.lat,
             longitude: marker.lng
-        )
+        ).gcj02
     }
     
     func shouldUpdateView(other: MapAnnotatedItem) -> Bool {
