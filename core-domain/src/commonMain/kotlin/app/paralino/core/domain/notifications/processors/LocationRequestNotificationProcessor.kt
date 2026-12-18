@@ -16,6 +16,7 @@ import app.paralino.core.provider.localizedString
 import app.paralino.core.resources.moko.*
 import app.paralino.core.repo.LocationSharingManager
 import app.paralino.core.repo.base.AccessLogDataSource
+import app.paralino.core.repo.group.UserGroupLocalDataSource
 import app.paralino.core.repo.location.LocationPerformanceManager
 import app.paralino.core.repo.location.LocationSharingContractFilter
 import app.paralino.core.utils.extensions.tryParseFromJson
@@ -33,6 +34,7 @@ class LocationRequestNotificationProcessor(
     private val coroutineScopeProvider: ICoroutineScopeProvider,
     private val accessLogSource: AccessLogDataSource,
     private val deviceApiProvider: IDeviceApiProvider,
+    private val groupRepo: UserGroupLocalDataSource,
 ) : BaseNotificationProcessor(accessLogSource) {
 
     override suspend fun constructPushPayload(
@@ -80,7 +82,13 @@ class LocationRequestNotificationProcessor(
             }
         }
 
-        return null
+        // lite: 有人「点我头像 / 点刷新」时，也让被查看的一方收到一条通知
+        return try {
+            buildViewerNotificationPayload(push, payload)
+        } catch (e: Exception) {
+            logg.tag("location_performance").w("Error building viewer notification: ${e.message}")
+            null
+        }
     }
 
     private suspend fun buildLocationOffPayload(push: PushNotificationRaw): IPushNotificationPresenter.Payload? {
@@ -102,6 +110,48 @@ class LocationRequestNotificationProcessor(
 
         return IPushNotificationPresenter.Payload(
             notificationId = "location_request_off_${push.id}".hashCode(),
+            notificationGroupId = null,
+            title = title,
+            message = message,
+            timeMillis = push.createdAt.toEpochMilliseconds(),
+            timeInfo = null,
+            loggerTag = "location_request_notification"
+        )
+    }
+
+    private suspend fun buildViewerNotificationPayload(
+        push: PushNotificationRaw,
+        payload: LocationRequestNotificationPayload
+    ): IPushNotificationPresenter.Payload? {
+        val type = push.pushType
+        if (type != PushNotificationType.LOCATION_REQUEST && type != PushNotificationType.LOCATION_FOCUS) return null
+
+        val isFocus = type == PushNotificationType.LOCATION_FOCUS
+        var memberName: String? = null
+        try {
+            memberName = groupRepo.getMemberNameOnce(
+                groupId = payload.groupId,
+                userId = payload.memberUserId
+            )
+        } catch (_: Exception) {
+        }
+
+        val title = if (isFocus) {
+            MR.strings.location_view_notification_focus_title.localizedString()
+        } else {
+            MR.strings.location_view_notification_request_title.localizedString()
+        }
+        val message = when {
+            isFocus && !memberName.isNullOrBlank() ->
+                MR.strings.location_view_notification_focus_message_name.localizedString(memberName!!)
+            isFocus -> MR.strings.location_view_notification_focus_message.localizedString()
+            !memberName.isNullOrBlank() ->
+                MR.strings.location_view_notification_request_message_name.localizedString(memberName!!)
+            else -> MR.strings.location_view_notification_request_message.localizedString()
+        }
+
+        return IPushNotificationPresenter.Payload(
+            notificationId = ("location_view_" + (if (isFocus) "focus_" else "request_") + payload.memberUserId).hashCode(),
             notificationGroupId = null,
             title = title,
             message = message,
