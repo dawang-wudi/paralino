@@ -81,20 +81,15 @@ public class LocationManager: NSObject, ObservableObject, CoreLocationManagerDel
                 self?.manager.distanceFilter = CLLocationDistance(settings.config.minUpdateDistanceMeters)
             case .balanced:
                 let settings = model.balancedPerformanceSettings
-                self?.manager.pausesLocationUpdatesAutomatically = model.pausesLocationAutomatically
+                // lite: iOS 无 APNs（无法被推送唤醒），需让 App 在后台保持活跃才能收到「刷新」：
+                // 不自动暂停定位更新 + 距离过滤 0（持续收到定位回调，系统不会挂起 App）
+                self?.manager.pausesLocationUpdatesAutomatically = false
                 if settings.useHighPerformanceLocation {
                     self?.manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
                 } else {
                     self?.manager.desiredAccuracy = kCLLocationAccuracyKilometer
                 }
-                
-                // In best performance balanced mode, even in minUpdateDistance is set to 1 meter, iOS puts the app to sleep after few updates even when traveling
-                // Only when set to 0 app can have high resolution updates when traveling
-                if settings.config.minUpdateDistanceMeters == 0 && !settings.useHighPerformanceLocation {
-                    self?.manager.distanceFilter = 10
-                } else {
-                    self?.manager.distanceFilter = CLLocationDistance(settings.config.minUpdateDistanceMeters)
-                }
+                self?.manager.distanceFilter = 0
             case .mediumHigh:
                 self?.manager.pausesLocationUpdatesAutomatically = false
                 self?.manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
