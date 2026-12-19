@@ -205,7 +205,9 @@ struct MapPin_Previews: PreviewProvider {
         title: "Marker",
         timeInfo: "",
         accuracy: 0,
-        shouldShowApproximateCircle: false
+        shouldShowApproximateCircle: false,
+        speedMps: nil,
+        speedText: nil
     )
     static var previews: some View {
         MapMarker(markerItem: MapAnnotatedItem(marker: data))
