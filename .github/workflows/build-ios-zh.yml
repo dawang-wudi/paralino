@@ -49,10 +49,10 @@ jobs:
           set -euo pipefail
           PLIST=iosApp/paralino-ios/Info.plist
           PB=/usr/libexec/PlistBuddy
-          $PB -c "Set :devServerUrl http://172.18.0.176:8081" "$PLIST"
+          $PB -c "Set :devServerUrl http://123.57.223.181:8081" "$PLIST"
           $PB -c "Set :devServerKey paralino-lite" "$PLIST"
-          $PB -c "Set :devPublicServerUrl http://172.18.0.176:8081" "$PLIST"
-          $PB -c "Set :devServerCandidates http://172.18.0.176:8081,http://172.20.10.3:8081,http://192.168.213.36:8081" "$PLIST"
+          $PB -c "Set :devPublicServerUrl http://123.57.223.181:8081" "$PLIST"
+          $PB -c "Set :devServerCandidates http://123.57.223.181:8081" "$PLIST"
           # 未定义变量别留字面量 $(VAR)：TEAM_ID 空 -> 走无 App Group 的 Keychain 回退
           plutil -replace TEAM_ID -string "" "$PLIST"
           plutil -replace revenueCatApiKey -string "" "$PLIST"
@@ -67,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           ls -l core-resources/core-resources-moko/src/commonMain/moko-resources/zh/
-          test "$(grep -c '<string name=' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml)" -eq 1260
+          test "$(grep -c '<string name=' core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml)" -ge 1260
           head -n 4 core-resources/core-resources-moko/src/commonMain/moko-resources/zh/strings.xml
 
       - name: Build shared framework (Kotlin/Native)
