@@ -17,6 +17,19 @@
 			<string>zh-Hans</string>
 		<string>zh</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>app.paralino.ios</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>paralino</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>comgooglemaps</string>
