@@ -20,6 +20,8 @@ class MapComponentVC: UIViewController, UIGestureRecognizerDelegate {
     // lite: 高德瓦片底图（GCJ-02 坐标），与安卓端一致
     private var isSatelliteMode = false
     private var tileOverlays: [MKTileOverlay] = []
+    // lite: 聚焦头像随缩放缩小（0.5 级分桶）
+    private var lastMarkerZoomBucket: Double = -1
     
     var onMapTap: ((CLLocationCoordinate2D) -> Void)?
     var onMapLongPress: ((CLLocationCoordinate2D) -> Void)?
@@ -477,6 +479,9 @@ extension MapComponentVC: MKMapViewDelegate {
                 annotationView = SwiftUIMapMarkerView(annotation: customAnnotation, reuseIdentifier: identifier)
             }
             
+            // lite: focused avatar size follows current zoom bucket
+            customAnnotation.zoom = mapZoomBucket()
+            
             // Setup SwiftUI content
             annotationView?.setupSwiftUIView(data: customAnnotation)
             
@@ -629,8 +634,31 @@ extension MapComponentVC: MKMapViewDelegate {
         return MKOverlayRenderer()
     }
     
+    private func mapZoomBucket() -> Double {
+        let span = mapView.region.span.longitudeDelta
+        guard span > 0 else { return 14.0 }
+        let zoom = log2(360.0 / span)
+        return (zoom * 2.0).rounded(.down) / 2.0
+    }
+    
+    private func updateMarkerZoom() {
+        let bucket = mapZoomBucket()
+        guard bucket != lastMarkerZoomBucket else { return }
+        lastMarkerZoomBucket = bucket
+        let markers = mapView.annotations.compactMap { $0 as? MapAnnotatedItem }
+        for marker in markers {
+            marker.zoom = bucket
+        }
+        for marker in markers {
+            if let view = mapView.view(for: marker) as? SwiftUIMapMarkerView {
+                view.setupSwiftUIView(data: marker)
+            }
+        }
+    }
+    
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
         mapState?.regionFinishedUpdating()
+        updateMarkerZoom()
     }
     
     func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
