@@ -13,6 +13,7 @@ import kotlin.math.roundToInt
 enum class MapSpeedTone { WALK, BIKE, DRIVE, FAST }
 
 private const val MIN_ZOOMED_FOCUSED_PIN_SIZE = 60
+private const val MAX_ZOOMED_FOCUSED_PIN_SIZE = 90
 
 @Stable
 data class MapPinData constructor(
@@ -168,7 +169,7 @@ data class MapPinData constructor(
         val base = getPinSize()
         if (!focused || pinType != MapPinType.MEMBER) return base
         val scale = 2.0.pow((14.0 - zoom) / 4.0).coerceIn(0.5, 1.0)
-        return maxOf(MIN_ZOOMED_FOCUSED_PIN_SIZE, (base * scale).roundToInt())
+        return maxOf(MIN_ZOOMED_FOCUSED_PIN_SIZE, minOf(MAX_ZOOMED_FOCUSED_PIN_SIZE, (base * scale).roundToInt()))
     }
 
     fun asFocusedMarker(): FocusedMarkerData {
