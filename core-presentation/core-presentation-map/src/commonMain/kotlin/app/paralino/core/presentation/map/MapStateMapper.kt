@@ -608,7 +608,11 @@ class MapStateMapper(
                             marker.copy(
                                 markerId = memberLocationState.keyId,
                                 focused = oldCurrentMarker != null,
-                                hidden = oldCurrentMarker?.hidden ?: marker.hidden
+                                hidden = oldCurrentMarker?.hidden ?: marker.hidden,
+                                speedMps = location.locationData.data?.speed,
+                                speedText = location.locationData.data?.speed?.let {
+                                    valueFormatter.getSpeedSmall(it)
+                                }
                             )
                         }
                 }
@@ -640,7 +644,11 @@ class MapStateMapper(
                             marker.copy(
                                 markerId = memberLocationState.keyId,
                                 focused = oldCurrentMarker != null,
-                                hidden = oldCurrentMarker?.hidden ?: marker.hidden
+                                hidden = oldCurrentMarker?.hidden ?: marker.hidden,
+                                speedMps = location.locationData.data?.speed,
+                                speedText = location.locationData.data?.speed?.let {
+                                    valueFormatter.getSpeedSmall(it)
+                                }
                             )
                         }
                 }
