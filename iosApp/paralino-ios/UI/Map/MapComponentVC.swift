@@ -663,11 +663,6 @@ extension MapComponentVC: MKMapViewDelegate {
         updateMarkerZoom()
     }
     
-    // lite: 缩放手势进行中也更新头像尺寸（原来只在手势结束才更新，缩小再放大会看到旧尺寸）
-    func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
-        updateMarkerZoom()
-    }
-    
     func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
         mapState?.isUpdatingRegion = true
     }
