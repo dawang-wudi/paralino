@@ -637,7 +637,9 @@ extension MapComponentVC: MKMapViewDelegate {
     private func mapZoomBucket() -> Double {
         let span = mapView.region.span.longitudeDelta
         guard span > 0 else { return 14.0 }
-        let zoom = log2(360.0 / span)
+        // 与 Android (MapLibre camera zoom) 对齐：world = 512 * 2^z CSS px，屏幕宽 = bounds.width
+        let width = max(Double(mapView.bounds.width), 1.0)
+        let zoom = log2(360.0 * width / (512.0 * span))
         return (zoom * 2.0).rounded(.down) / 2.0
     }
     
@@ -658,6 +660,11 @@ extension MapComponentVC: MKMapViewDelegate {
     
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
         mapState?.regionFinishedUpdating()
+        updateMarkerZoom()
+    }
+    
+    // lite: 缩放手势进行中也更新头像尺寸（原来只在手势结束才更新，缩小再放大会看到旧尺寸）
+    func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
         updateMarkerZoom()
     }
     
