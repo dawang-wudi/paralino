@@ -20,7 +20,7 @@ extension IPushNotificationPresenter.Payload {
             content.subtitle = formattedDate
             content.body = message
         } else {
-            content.title = "Paralino"
+            content.title = "小矮在哪里"
             content.subtitle = formattedDate
             content.body = title
         }
