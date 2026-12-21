@@ -118,3 +118,5 @@ jobs:
           name: xcodebuild-log
           path: xcodebuild.log
           if-no-files-found: ignore
+
+# re-registered for the standalone lite repo
