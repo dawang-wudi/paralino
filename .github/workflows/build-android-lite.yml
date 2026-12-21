@@ -89,3 +89,5 @@ jobs:
             **/build/reports/**
             **/build/outputs/logs/**
           if-no-files-found: ignore
+
+# re-registered for the standalone lite repo
