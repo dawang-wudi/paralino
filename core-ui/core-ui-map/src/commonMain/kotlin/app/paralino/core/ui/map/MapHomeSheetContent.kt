@@ -201,6 +201,14 @@ fun MapHomeSheetContent(
             }
         )
 
+        if (contentAlpha > 0.5f) {
+            LoveCounterCard(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 2.dp)
+            )
+        }
+
         val screenSize = LocalScreenDimensionType.current
         val bottomContentPadding = remember(screenSize, screenPaddingValues) {
             if (screenSize.isSmall) {

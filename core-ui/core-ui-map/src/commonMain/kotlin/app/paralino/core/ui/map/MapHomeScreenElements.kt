@@ -240,6 +240,13 @@ fun MapHomeScreenElements(
                 }
             }
 
+            if (isTopHeaderControlVisible) {
+                LoveCounterPill(
+                    modifier = Modifier
+                        .padding(start = 14.dp, top = 6.dp)
+                )
+            }
+
             // map mode
             if (readyState != null) {
                 Image(
