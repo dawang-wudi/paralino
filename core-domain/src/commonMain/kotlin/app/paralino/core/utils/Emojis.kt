@@ -198,6 +198,9 @@ object Emojis {
     ).toMap()
 
     fun getResourceFromIcon(icon: String): ImageResource {
+        // lite: 两个人自己的头像（青蛙=小矮的老公, 兔子=存存的老婆）
+        if (icon == "emoji_u1f438") return MR.images.avatar_husband
+        if (icon == "emoji_u1f430") return MR.images.avatar_wife
         return resources[icon] ?: resources.getValue(lock)
     }
 }
