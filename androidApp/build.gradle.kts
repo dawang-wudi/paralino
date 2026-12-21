@@ -153,6 +153,7 @@ android {
             buildConfigField("String", "devServerUrl", "\"\"")
             buildConfigField("String", "devServerKey", "\"\"")
             buildConfigField("String", "devPublicServerUrl", "\"\"")
+            buildConfigField("String", "devServerCandidates", "\"\"")
 
             buildConfigField("boolean", "internalTesting", "false")
             buildConfigField("boolean", "forceLogToSystem", "false")
@@ -181,6 +182,8 @@ android {
                 (userProps?.getProperty("devServerKey") ?: "").asBuildConfigString())
             buildConfigField("String", "devPublicServerUrl",
                 (userProps?.getProperty("devPublicServerUrl") ?: "").asBuildConfigString())
+            buildConfigField("String", "devServerCandidates",
+                (userProps?.getProperty("devServerCandidates") ?: "").asBuildConfigString())
 
             signingConfigs.findByName("testConfig")
                 ?.takeIf { it.storeFile != null }
@@ -217,8 +220,8 @@ android {
     productFlavors {
         create("playStore") {
             dimension = "version"
-            versionCode = 108
-            versionName = "2.7.1"
+            versionCode = 109
+            versionName = "2.7.2"
 
             val userProps = loadUserProperties(rootProject.rootDir)
             buildConfigField("String", "revenueCatApiKey", userProps?.getProperty("revenueCatApiKey") ?: "null")
@@ -226,8 +229,8 @@ android {
         }
         create("direct") {
             dimension = "version"
-            versionCode = 108
-            versionName = "2.7.1"
+            versionCode = 109
+            versionName = "2.7.2"
             isDefault = true
 
             buildConfigField("String", "revenueCatApiKey", "null")
