@@ -72,15 +72,9 @@ fun rememberMapLibreMapState(
     isSystemInDarkTheme: Boolean,
     content: @Composable @MaplibreComposable () -> Unit,
 ): MapState {
-    val mapProvider = remember(mapsSDKProvider) {
-        (mapsSDKProvider as? MapsSDKProvider.MAPLIBRE)
-            ?: MapsSDKProvider.MAPLIBRE.MAPLIBRE_FREE()
-    }
-
-    val mapStyle = if (isSystemInDarkTheme) {
-        BaseStyle.Uri(mapProvider.darkStyleUri(isSatelliteMaps = isSatelliteMode))
-    } else {
-        BaseStyle.Uri(mapProvider.lightStyleUri(isSatelliteMaps = isSatelliteMode))
+    // lite: 底图统一改用高德栅格瓦片（中国区域更快、含小区/POI 中文标注）
+    val mapStyle = remember(isSatelliteMode) {
+        BaseStyle.Json(AmapStyle.styleJson(isSatelliteMaps = isSatelliteMode))
     }
 
     return rememberMapState(baseStyle = mapStyle, content = content)
@@ -287,7 +281,9 @@ private fun Position.toLatLng(): LatLng {
     } else {
         (longitude + 180.0).mod(360.0) - 180.0
     }
-    return LatLng(lat = latitude, lng = wrappedLongitude)
+    // lite: 地图坐标是 GCJ-02（高德瓦片），业务数据用 WGS-84
+    val (wgsLat, wgsLng) = Gcj02.gcj02ToWgs84(latitude, wrappedLongitude)
+    return LatLng(lat = wgsLat, lng = wgsLng)
 }
 
 @Stable

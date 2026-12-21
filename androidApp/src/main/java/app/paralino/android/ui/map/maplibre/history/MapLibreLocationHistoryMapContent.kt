@@ -31,7 +31,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.paralino.android.ui.map.maplibre.Gcj02
 import app.paralino.android.ui.map.maplibre.MapLibreMapCircle
+import app.paralino.android.ui.map.maplibre.gcjPosition
 import app.paralino.android.ui.map.maplibre.MapLibreMapUiControlledData
 import app.paralino.android.ui.map.maplibre.MapLibreMarkerComposable
 import app.paralino.android.ui.map.maplibre.refocus
@@ -243,14 +245,15 @@ private fun HistoryPolyline(
                 GeoJsonData.Features(
                     LineString(
                         coordinates = uiState.selectedLocations.mapNotNull {
+                            // lite: WGS-84 -> GCJ-02（高德瓦片）
                             when (it) {
                                 is LocationHistoryPointState.Cluster -> {
-                                    Position(longitude = it.lng, latitude = it.lat)
+                                    gcjPosition(it.lat, it.lng)
                                 }
 
                                 is LocationHistoryPointState.Point -> {
                                     it.point.loc?.let {
-                                        Position(longitude = it.lng, latitude = it.lat)
+                                        gcjPosition(it.lat, it.lng)
                                     }
                                 }
                             }
@@ -299,13 +302,11 @@ private fun HistoryStartStopPointPins(
                     val lat = point.lat
                     val lng = point.lng
                     if (lat != null && lng != null) {
+                        // lite: WGS-84 -> GCJ-02（高德瓦片）
                         Feature(
                             id = JsonPrimitive(point.pointId),
                             geometry = Point(
-                                Position(
-                                    longitude = lng,
-                                    latitude = lat
-                                )
+                                gcjPosition(lat, lng)
                             ),
                             properties = JsonObject(
                                 mapOf(
@@ -364,8 +365,10 @@ private fun SelectedHistoryPointMarker(
 
                 val source = rememberGeoJsonSource(
                     data = remember(latValue, lngValue) {
+                        // lite: WGS-84 -> GCJ-02（高德瓦片）
+                        val (glat, glng) = Gcj02.wgs84ToGcj02(latValue, lngValue)
                         GeoJsonData.Features(
-                            Point(longitude = lngValue, latitude = latValue)
+                            Point(longitude = glng, latitude = glat)
                         )
                     }
                 )
@@ -412,10 +415,8 @@ private fun HistoryPins(
                         Feature(
                             id = JsonPrimitive(point.pointId),
                             geometry = Point(
-                                Position(
-                                    longitude = point.lng!!,
-                                    latitude = point.lat!!
-                                )
+                                // lite: WGS-84 -> GCJ-02（高德瓦片）
+                                gcjPosition(point.lat!!, point.lng!!)
                             ),
                             properties = JsonObject(
                                 mapOf(

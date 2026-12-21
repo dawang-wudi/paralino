@@ -34,10 +34,12 @@ fun MapLibreTapActionOverlay(
     LaunchedEffect(tappedState, mapState) {
         snapshotFlow { mapState.cameraPosition }
             .collectLatest {
+                // lite: tappedState 是 WGS-84；地图坐标是 GCJ-02（高德瓦片）
+                val (glat, glng) = Gcj02.wgs84ToGcj02(tappedState.lat, tappedState.lng)
                 val screenOffset = mapState.screenLocationFromPosition(
                     Position(
-                        latitude = tappedState.lat,
-                        longitude = tappedState.lng
+                        latitude = glat,
+                        longitude = glng
                     )
                 ) ?: return@collectLatest
 

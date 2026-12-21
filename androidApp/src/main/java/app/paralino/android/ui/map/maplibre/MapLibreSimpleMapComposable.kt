@@ -106,8 +106,10 @@ fun MapLibreSimpleMapComposable(
 
                 val source = rememberGeoJsonSource(
                     data = remember(latValue, lngValue) {
+                        // lite: WGS-84 -> GCJ-02（高德瓦片）
+                        val (glat, glng) = Gcj02.wgs84ToGcj02(latValue, lngValue)
                         GeoJsonData.Features(
-                            Point(longitude = lngValue, latitude = latValue)
+                            Point(longitude = glng, latitude = glat)
                         )
                     }
                 )
@@ -136,11 +138,16 @@ fun MapLibreSimpleMapComposable(
     if (mapLoaded) {
         LaunchedEffect(screenPadding) {
             if (markers.isEmpty() && fallbackCenterLatLng != null) {
+                // lite: WGS-84 -> GCJ-02（高德瓦片）
+                val (glat, glng) = Gcj02.wgs84ToGcj02(
+                    fallbackCenterLatLng.lat,
+                    fallbackCenterLatLng.lng
+                )
                 mapState.setCameraPosition(
                     mapState.cameraPosition.copy(
                         center = Position(
-                            latitude = fallbackCenterLatLng.lat,
-                            longitude = fallbackCenterLatLng.lng,
+                            latitude = glat,
+                            longitude = glng,
                         ),
                         zoom = zoomLevel
                     )
@@ -167,10 +174,15 @@ fun MapLibreSimpleMapComposable(
             .distinctUntilChanged()
             .collectLatest {
                 try {
+                    // lite: 地图相机中心是 GCJ-02，转回业务用的 WGS-84
+                    val (wlat, wlng) = Gcj02.gcj02ToWgs84(
+                        mapState.cameraPosition.center.latitude,
+                        mapState.cameraPosition.center.longitude,
+                    )
                     onMapCameraSettled(
                         LatLng(
-                            lat = mapState.cameraPosition.center.latitude,
-                            lng = mapState.cameraPosition.center.longitude,
+                            lat = wlat,
+                            lng = wlng,
                         )
                     )
                 } catch (e: Exception) {

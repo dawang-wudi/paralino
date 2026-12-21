@@ -189,7 +189,7 @@ class NotificationSocketService : Service() {
             .launchIn(serviceDefaultScope)
 
         personalSpaceLocal.personalSpaceState
-            .map { it.data?.currentDevice?.pushProviderConfig }
+            .map { it.data?.currentDeviceMaybe?.pushProviderConfig }
             .distinctUntilChanged()
             .onEach { configString ->
                 val config = PushProviderEndpointConfig.get(configString)
@@ -226,7 +226,7 @@ class NotificationSocketService : Service() {
                 if (isOnline) {
                     delay(2000)
                     PushNotificationsSyncWorker.createRequest(applicationContext)
-                    val configString = personalSpaceLocal.personalSpaceState.value.data?.currentDevice?.pushProviderConfig
+                    val configString = personalSpaceLocal.personalSpaceState.value.data?.currentDeviceMaybe?.pushProviderConfig
                     val config = PushProviderEndpointConfig.get(configString)
                     if (config != null && config.distributor == PushProvider.paralinoDistributorId) {
                         logg.i(

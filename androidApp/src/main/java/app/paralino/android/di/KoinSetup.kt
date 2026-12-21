@@ -224,12 +224,13 @@ object KoinSetup {
                 "playStore" -> AppFlavor.ANDROID_GOOGLE
                 else -> throw IllegalArgumentException("Wrong app flavor")
             }
+            val resolvedDevServerUrl = DevServerResolver.resolve(androidContext())
             AppBuildConfig(
                 prodServerConfig = BackendResourceIDs.productionServerConfig,
                 devServerConfig = ApiServerConfig(
-                    serverUrl = BuildConfig.devServerUrl,
+                    serverUrl = resolvedDevServerUrl,
                     projectId = BuildConfig.devServerKey,
-                    publicServerUrl = BuildConfig.devPublicServerUrl,
+                    publicServerUrl = resolvedDevServerUrl,
                 ),
                 billingRCApiKey = BuildConfig.revenueCatApiKey,
                 iOSTeamId = "",

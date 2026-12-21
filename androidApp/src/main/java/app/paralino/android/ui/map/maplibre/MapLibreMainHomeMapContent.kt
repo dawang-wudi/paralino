@@ -106,8 +106,10 @@ private fun MapHomeMarkerComposable(
 
     val source = rememberGeoJsonSource(
         data = remember(latValue, lngValue) {
+            // lite: WGS-84 -> GCJ-02（高德瓦片）
+            val (glat, glng) = Gcj02.wgs84ToGcj02(latValue, lngValue)
             GeoJsonData.Features(
-                Point(longitude = lngValue, latitude = latValue)
+                Point(longitude = glng, latitude = glat)
             )
         }
     )

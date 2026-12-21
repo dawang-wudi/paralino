@@ -44,7 +44,8 @@ sealed interface MapsSDKProvider {
             override val title = MR.strings.setting_mapsProvider_mapLibreFree_title
             override val description = MR.strings.setting_mapsProvider_mapLibreFree_info
             override val tag = MR.strings.setting_mapsProvider_mapLibreFree_tag
-            override val hasSatelliteMaps = false
+            // lite: 底图已换高德瓦片，免费档也支持卫星图
+            override val hasSatelliteMaps = true
             override val isPremium = false
 
             override fun lightStyleUri(isSatelliteMaps: Boolean): String {

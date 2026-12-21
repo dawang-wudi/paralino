@@ -39,7 +39,8 @@ fun boundsForMarkers(markers: List<MapPinData>, ignoreAccuracy: Boolean): Boundi
 
     markers.forEach {
         val distanceFromCenterToCorner = (if (ignoreAccuracy) 1f else it.accuracy) * Math.sqrt(2.0)
-        val center = LatLng(lat = it.lat, lng = it.lng)
+        // lite: markers 是 WGS-84；地图用 GCJ-02（高德瓦片）
+        val center = LatLng(lat = it.lat, lng = it.lng).toGcj()
         val southwestCorner =
             MapLibreMapUtils.computeOffset(center, distanceFromCenterToCorner, 225.0)
         val northeastCorner =
