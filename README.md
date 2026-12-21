@@ -12,12 +12,12 @@
 
 本仓库是基于 [Paralino](https://github.com/paralino/paralino)（AGPL-3.0）的个人定制版：
 客户端保留 Kotlin Multiplatform + Compose Multiplatform 工程，后端使用自建的轻量服务
-**paralino-lite**（Appwrite 兼容的 HTTP + WebSocket API），**所有付费功能已解锁**。
+**paralino-lite**（Appwrite 兼容的 HTTP + WebSocket API）。
 
-| 平台 | 应用名 | 包名 / Bundle ID | 构建产物 |
-|---|---|---|---|
-| Android | **存存在哪里** | `app.paralino.android.dev`（directDebug） | 侧载 APK |
-| iOS | **小矮在哪里** | `app.paralino.ios.test` | 未签名 IPA |
+| 平台 | 包名 / Bundle ID | 构建产物 |
+|---|---|---|
+| Android | `app.paralino.android.dev`（directDebug） | 侧载 APK |
+| iOS | `app.paralino.ios.test` | 未签名 IPA |
 
 - 服务端地址：`http://123.57.223.181:8081`
 - 账号体系：邮箱 + 密码（客户端本地派生 loginKey：Argon2id + HKDF）
@@ -30,9 +30,9 @@
 - 隐私区、地点（geofence）提醒、低电量提醒
 - 定位设置：平衡档、高精度、位置过滤、省电档；iOS 端另有后台指示器 / 自动暂停开关
 - 推送：WebSocket 长连接 + 本地通知；「正在查看你的位置」同时发 Bark 推送
-- 自定义中文应用名、图标和情侣头像
+- 自定义图标和情侣头像
 
-> 兼容性说明：原版 Paralino 使用官方 Appwrite 后端与 Google Play / App Store 内购；本版本改为自建后端并解锁全部功能，与上游项目没有隶属关系。
+> 兼容性说明：原版 Paralino 使用官方 Appwrite 后端与 Google Play / App Store 内购；本版本改为自建后端，与上游项目没有隶属关系。
 
 ## 目录结构
 
@@ -84,7 +84,7 @@ CI 出的是**未签名 IPA**，用 GitHub Actions 的 `iOS build (zh-CN, unsign
 不在本仓库内；客户端通过 `user.properties` / Info.plist 里的服务地址指向它即可。
 自助部署时，只要协议兼容，把上面所有出现 `123.57.223.181:8081` 的位置换成你的地址即可。
 
-另外，客户端内置了字体/图标/头像等资源，全部 Free 功能由服务端 `/config` 下发的 plan 决定（本仓库对应后端已全开）。
+另外，客户端内置了字体/图标/头像等资源。
 
 ## License
 
