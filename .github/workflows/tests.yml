@@ -94,3 +94,5 @@ jobs:
             -scheme paralino-apple-tests \
             -destination "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2" \
             -resultBundlePath TestResults.xcresult
+
+# re-registered for the standalone lite repo
